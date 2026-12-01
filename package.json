@@ -1,0 +1,16 @@
+{
+  "name": "kori-store",
+  "version": "1.0.0",
+  "description": "Kori Store - Merch oficial para la conservación del Mono Choro de Cola Amarilla (Semanas 6, 7 y 8)",
+  "main": "servidor.js",
+  "scripts": {
+    "start": "node --env-file=.env servidor.js",
+    "dev": "nodemon --exec \"node --env-file=.env\" servidor.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  }
+}

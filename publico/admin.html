@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Kori Store | Panel de Pedidos (Solo Personal)</title>
+  <link rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+    integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+    crossorigin="anonymous">
+  <link rel="stylesheet" href="STYLE/marca.css">
+  <script src="JSS/admin.js" defer></script>
+</head>
+<body>
+  <main class="container py-4">
+    <section class="py-3 mb-4 border-bottom hero">
+      <h1 class="display-6 fw-semibold">Panel de Pedidos · Kori Store</h1>
+      <p class="lead mb-0">Consulta protegida para gestión de pedidos de conservación.</p>
+    </section>
+
+    <form id="form-clave" class="card p-3 p-md-4 mb-3">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-5">
+          <label for="clave" class="form-label">Clave de administración</label>
+          <input id="clave" type="password" class="form-control" autocomplete="current-password" required>
+        </div>
+        <div class="col-md-4">
+          <label for="filtro-fecha" class="form-label">Filtrar por fecha de recojo / envío (opcional)</label>
+          <input id="filtro-fecha" type="date" class="form-control">
+        </div>
+        <div class="col-md-3">
+          <button type="submit" class="btn btn-marca w-100">Ver pedidos</button>
+        </div>
+      </div>
+    </form>
+
+    <p id="estado-admin" class="fw-semibold" role="status" aria-live="polite"></p>
+
+    <div class="table-responsive">
+      <table id="tabla" class="table table-bordered align-middle bg-white" hidden>
+        <caption>Pedidos recibidos en Kori Store, del más reciente al más antiguo</caption>
+        <thead>
+          <tr>
+            <th scope="col">Fecha</th>
+            <th scope="col">Cliente</th>
+            <th scope="col">Celular</th>
+            <th scope="col">Productos</th>
+            <th scope="col">Total</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Acción</th>
+          </tr>
+        </thead>
+        <tbody id="filas"></tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>
