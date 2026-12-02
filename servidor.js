@@ -2,7 +2,6 @@
 const express = require('express');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const crypto = require('node:crypto');
 
 const app = express();
 const PUERTO = process.env.PUERTO || 3000;
@@ -30,13 +29,57 @@ function escapar(texto) {
     .replaceAll('"', '&quot;');
 }
 
+function limpiarTextoComparacion(texto) {
+  return String(texto || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[“”"'()]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function normalizarNombreProducto(nombre) {
   const limpio = String(nombre || '').trim();
   const directo = PRODUCTOS.find((p) => p.nombre === limpio);
   if (directo) return directo;
-  // Permite variantes con talla o color, ej. "Polera Oversize (Hombre) - Talla M - Negro"
-  const prefijo = PRODUCTOS.find((p) => limpio.startsWith(p.nombre));
-  return prefijo || null;
+
+  const baseItem = limpio.split(' - ')[0];
+  const normItem = limpiarTextoComparacion(baseItem);
+
+  const encontrado = PRODUCTOS.find((p) => {
+    const normProd = limpiarTextoComparacion(p.nombre);
+    return (
+      normItem === normProd ||
+      normItem.startsWith(normProd) ||
+      normProd.startsWith(normItem)
+    );
+  });
+  if (encontrado) return encontrado;
+
+  if (normItem.includes('polera oversize') && normItem.includes('hombre')) {
+    return PRODUCTOS.find((p) => p.id === 1) || null;
+  }
+  if (normItem.includes('polera oversize') && normItem.includes('mujer')) {
+    return PRODUCTOS.find((p) => p.id === 2) || null;
+  }
+  if (normItem.includes('polo casual') && normItem.includes('hombre')) {
+    return PRODUCTOS.find((p) => p.id === 3) || null;
+  }
+  if (normItem.includes('polo casual') && normItem.includes('mujer')) {
+    return PRODUCTOS.find((p) => p.id === 4) || null;
+  }
+  if (normItem.includes('peluche')) {
+    return PRODUCTOS.find((p) => p.id === 5) || null;
+  }
+  if (normItem.includes('taza')) {
+    return PRODUCTOS.find((p) => p.id === 6) || null;
+  }
+  if (normItem.includes('gorra')) {
+    return PRODUCTOS.find((p) => p.id === 7) || null;
+  }
+
+  return null;
 }
 
 // ===== 2. Middleware: se ejecutan en orden, antes de las rutas =====
@@ -137,9 +180,22 @@ function revisarItems(items) {
   return { errores, lineas, total };
 }
 
-function crearPedido(datos, carrito) {
+function generarCodigoPedido(pedidosExistentes) {
+  let maxNumero = 0;
+  for (const p of pedidosExistentes || []) {
+    const match = /^PED-(\d+)$/i.exec(String(p?.id || '').trim());
+    if (match) {
+      const num = Number(match[1]);
+      if (num > maxNumero) maxNumero = num;
+    }
+  }
+  const siguiente = String(maxNumero + 1).padStart(3, '0');
+  return `PED-${siguiente}`;
+}
+
+function crearPedido(datos, carrito, pedidosExistentes = []) {
   return {
-    id: crypto.randomUUID(),
+    id: generarCodigoPedido(pedidosExistentes),
     nombre: String(datos.nombre).trim(),
     celular: String(datos.celular || datos.telefono).replace(/\s/g, ''),
     fecha: String(datos.fecha).trim(),
@@ -190,8 +246,8 @@ async function registrar(datos, items) {
   if (errores.length > 0) {
     return { errores };
   }
-  const pedido = crearPedido(datos, carrito);
   const pedidos = await leerPedidos();
+  const pedido = crearPedido(datos, carrito, pedidos);
   pedidos.push(pedido);
   await guardarPedidos(pedidos);
   return { pedido };

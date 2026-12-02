@@ -15,7 +15,6 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
     integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"
     defer></script>
-  <script src="JSS/validacion.js" defer></script>
   <script src="JSS/nav-carrito.js" defer></script>
   <script src="JSS/enviar-api.js" defer></script>
 </head>
@@ -84,72 +83,65 @@
               <span id="error-telefono" class="error-msg" aria-live="polite"></span>
             </div>
 
-
-
-
             <!-- Destino de envío -->
             <div class="mb-3">
               <label for="destino" class="form-label">Destino de envío:</label>
-              <select class="form-select" id="destino" required>
+              <select class="form-select" id="destino" required aria-describedby="error-destino">
                 <option value="">Selecciona tu destino</option>
                 <option value="lima">Lima</option>
                 <option value="provincia">Provincia</option>
               </select>
-              <span id="error-destino" class="error-msg"></span>
+              <span id="error-destino" class="error-msg" aria-live="polite"></span>
             </div>
 
             <!-- Departamento -->
             <div class="mb-3">
               <label for="departamento" class="form-label">Departamento:</label>
-              <input type="text" class="form-control" id="departamento" placeholder="Ej. La Libertad" required>
-              <span id="error-departamento" class="error-msg"></span>
+              <input type="text" class="form-control" id="departamento" placeholder="Ej. La Libertad" required
+                aria-describedby="error-departamento">
+              <span id="error-departamento" class="error-msg" aria-live="polite"></span>
             </div>
 
             <!-- Provincia -->
             <div class="mb-3">
               <label for="provincia" class="form-label">Provincia:</label>
-              <input type="text" class="form-control" id="provincia" placeholder="Ej. Trujillo" required>
-              <span id="error-provincia" class="error-msg"></span>
+              <input type="text" class="form-control" id="provincia" placeholder="Ej. Trujillo" required
+                aria-describedby="error-provincia">
+              <span id="error-provincia" class="error-msg" aria-live="polite"></span>
             </div>
 
             <!-- Distrito -->
             <div class="mb-3">
               <label for="distrito" class="form-label">Distrito:</label>
-              <input type="text" class="form-control" id="distrito" placeholder="Ingresa tu distrito" required>
-              <span id="error-distrito" class="error-msg"></span>
+              <input type="text" class="form-control" id="distrito" placeholder="Ingresa tu distrito" required
+                aria-describedby="error-distrito">
+              <span id="error-distrito" class="error-msg" aria-live="polite"></span>
             </div>
 
             <!-- Dirección -->
             <div class="mb-3">
               <label for="direccion" class="form-label">Dirección:</label>
               <textarea class="form-control" id="direccion" rows="3" placeholder="Ingresa tu dirección exacta"
-                required></textarea>
-              <span id="error-direccion" class="error-msg"></span>
+                required aria-describedby="error-direccion"></textarea>
+              <span id="error-direccion" class="error-msg" aria-live="polite"></span>
             </div>
 
             <!-- Referencia -->
             <div class="mb-3">
               <label for="referencia" class="form-label">Referencia:</label>
               <input type="text" class="form-control" id="referencia" placeholder="Ej. Frente al parque principal"
-                required>
-              <span id="error-referencia" class="error-msg"></span>
+                required aria-describedby="error-referencia">
+              <span id="error-referencia" class="error-msg" aria-live="polite"></span>
             </div>
 
             <!-- Resumen del pedido -->
             <div class="card p-3 mb-3">
               <h5>Resumen del pedido</h5>
-
               <p>Subtotal: <strong id="subtotal-pedido">S/ 0.00</strong></p>
-
               <p>Costo de envío: <strong id="costo-envio">S/ 0.00</strong></p>
-
               <hr>
-
               <h5>Total a pagar: <span id="total-pedido">S/ 0.00</span></h5>
             </div>
-
-
-
 
             <!-- Medio de pago -->
             <div class="mb-3">
@@ -169,7 +161,7 @@
                 Número de operación:
               </label>
               <input type="text" class="form-control" id="nro-operacion" name="nro_operacion"
-                placeholder="Ingresa el número de tu voucher">
+                placeholder="Ingresa el número de tu voucher" aria-describedby="error-operacion">
               <span id="error-operacion" class="error-msg" aria-live="polite"></span>
             </div>
 
@@ -239,208 +231,109 @@
   </footer>
 
   <script>
-    const selectPago = document.getElementById('metodo-pago');
-    const contenedorOperacion = document.getElementById('contenedor-operacion');
-    const inputOperacion = document.getElementById('nro-operacion');
-    const labelOperacion = document.getElementById('label-operacion');
-
-    // Mostrar campo según el medio de pago
-    selectPago.addEventListener('change', function () {
-      const valor = this.value;
-
-      if (valor === 'yape' || valor === 'transferencia') {
-        contenedorOperacion.classList.remove('d-none');
-        inputOperacion.required = true;
-
-        if (valor === 'yape') {
-          labelOperacion.textContent = 'Número de Yape / Plin o Código de Transferencia:';
-        } else {
-          labelOperacion.textContent = 'Número de operación de transferencia:';
-        }
-      } else {
-        contenedorOperacion.classList.add('d-none');
-        inputOperacion.required = false;
-        inputOperacion.value = '';
-      }
-    });
-
-    // Validar el formulario
-    document.getElementById('form-pedido').addEventListener('submit', function (event) {
-      event.preventDefault();
-
-      let esValido = true;
-
-      const mensaje = document.getElementById('mensaje-respuesta');
-      mensaje.textContent = '';
-      mensaje.className = 'mt-3 mb-0';
-
-      // Validar nombre
-      const inputNombre = document.getElementById('nombre');
-      const errorNombre = document.getElementById('error-nombre');
-
-      if (inputNombre.value.trim() === '') {
-        errorNombre.textContent = 'Por favor, ingresa tu nombre completo.';
-        inputNombre.classList.add('is-invalid');
-        esValido = false;
-      } else {
-        errorNombre.textContent = '';
-        inputNombre.classList.remove('is-invalid');
-      }
-
-      // Validar teléfono de 9 dígitos
-      const inputTelefono = document.getElementById('telefono');
-      const errorTelefono = document.getElementById('error-telefono');
-
-      if (!/^[0-9]{9}$/.test(inputTelefono.value)) {
-        errorTelefono.textContent = 'El celular debe tener exactamente 9 números';
-        inputTelefono.classList.add('is-invalid');
-        esValido = false;
-      } else {
-        errorTelefono.textContent = '';
-        inputTelefono.classList.remove('is-invalid');
-      }
-
-      // Validar dirección
-      const inputDireccion = document.getElementById('direccion');
-      const errorDireccion = document.getElementById('error-direccion');
-
-      if (inputDireccion.value.trim() === '') {
-        errorDireccion.textContent = 'Por favor, ingresa tu dirección de entrega.';
-        inputDireccion.classList.add('is-invalid');
-        esValido = false;
-      } else {
-        errorDireccion.textContent = '';
-        inputDireccion.classList.remove('is-invalid');
-      }
-
-      // Validar medio de pago
-      const errorPago = document.getElementById('error-pago');
-
-      if (selectPago.value === '') {
-        errorPago.textContent = 'Por favor, selecciona un método de pago.';
-        selectPago.classList.add('is-invalid');
-        esValido = false;
-      } else {
-        errorPago.textContent = '';
-        selectPago.classList.remove('is-invalid');
-      }
-
-      // Validar número de operación
-      const errorOperacion = document.getElementById('error-operacion');
-
-      if (!contenedorOperacion.classList.contains('d-none')) {
-        if (inputOperacion.value.trim() === '') {
-          errorOperacion.textContent = 'Por favor, ingresa el número de operación correspondiente.';
-          inputOperacion.classList.add('is-invalid');
-          esValido = false;
-        } else {
-          errorOperacion.textContent = '';
-          inputOperacion.classList.remove('is-invalid');
-        }
-      } else {
-        errorOperacion.textContent = '';
-        inputOperacion.classList.remove('is-invalid');
-      }
-
-      // Validar consentimiento
-      const checkConsentimiento = document.getElementById('consentimiento');
-
-      if (!checkConsentimiento.checked) {
-        mensaje.textContent = 'Debes aceptar el uso de datos para continuar.';
-        mensaje.className = 'text-danger mt-3 mb-0';
-        esValido = false;
-      }
-
-
-
-      // Validar destino
-      const campoDestino = document.getElementById('destino');
-      const errorDestino = document.getElementById('error-destino');
-
-      if (campoDestino.value === '') {
-        errorDestino.textContent = 'Selecciona tu destino.';
-        esValido = false;
-      } else {
-        errorDestino.textContent = '';
-      }
-
-      // Validar departamento y provincia
-      const campoDepartamento = document.getElementById('departamento');
-      const campoProvincia = document.getElementById('provincia');
-
-      if (campoDestino.value === 'provincia') {
-        if (campoDepartamento.value === '') {
-          document.getElementById('error-departamento').textContent =
-            'Selecciona un departamento.';
-          esValido = false;
-        } else {
-          document.getElementById('error-departamento').textContent = '';
-        }
-
-        if (campoProvincia.value === '') {
-          document.getElementById('error-provincia').textContent =
-            'Selecciona una provincia.';
-          esValido = false;
-        } else {
-          document.getElementById('error-provincia').textContent = '';
-        }
-      }
-
-      // Validar distrito
-      const campoDistrito = document.getElementById('distrito');
-      const errorDistrito = document.getElementById('error-distrito');
-
-      if (campoDistrito.value === '') {
-        errorDistrito.textContent = 'Selecciona un distrito.';
-        esValido = false;
-      } else {
-        errorDistrito.textContent = '';
-      }
-
-      // Validar referencia
-      const campoReferencia = document.getElementById('referencia');
-      const errorReferencia = document.getElementById('error-referencia');
-
-      if (campoReferencia.value.trim() === '') {
-        errorReferencia.textContent = 'Ingresa una referencia de tu dirección.';
-        esValido = false;
-      } else {
-        errorReferencia.textContent = '';
-      }
-      // Confirmar pedido solo si todo está correcto
-      if (esValido) {
-        mensaje.textContent = '¡Pedido registrado con éxito! Nos pondremos en contacto contigo.';
-        mensaje.className = 'text-success mt-3 mb-0';
-
-        // Vaciar carrito
-        try {
-          localStorage.removeItem('kori_carrito');
-          localStorage.removeItem('kori_total');
-          localStorage.removeItem('kori_pago');
-        } catch (e) {
-          // Sin almacenamiento
-        }
-
-        window.dispatchEvent(new Event('kori:carrito'));
-
-        this.querySelector('button[type="submit"]').disabled = true;
-
-        document.getElementById('btn-volver-catalogo').classList.remove('d-none');
-      }
-    });
-
-    // Recuperar método de pago guardado en el carrito
     (function () {
-      let pago = null;
+      const form = document.getElementById('form-pedido');
+      const selectPago = document.getElementById('metodo-pago');
+      const contenedorOperacion = document.getElementById('contenedor-operacion');
+      const inputOperacion = document.getElementById('nro-operacion');
+      const labelOperacion = document.getElementById('label-operacion');
 
-      try {
-        pago = localStorage.getItem('kori_pago');
-      } catch (e) { }
+      function actualizarResumen() {
+        let items = [];
+        try {
+          items = JSON.parse(localStorage.getItem('kori_carrito')) || [];
+        } catch {
+          items = [];
+        }
+        const subtotal = Array.isArray(items)
+          ? items.reduce((s, p) => s + (Number(p.precio) || 0) * (Number(p.cantidad) || 0), 0)
+          : 0;
+        const envio = 0;
+        const total = subtotal + envio;
 
-      if (pago && selectPago.querySelector('option[value="' + pago + '"]')) {
-        selectPago.value = pago;
-        selectPago.dispatchEvent(new Event('change'));
+        const elSub = document.getElementById('subtotal-pedido');
+        const elEnv = document.getElementById('costo-envio');
+        const elTot = document.getElementById('total-pedido');
+        if (elSub) elSub.textContent = 'S/ ' + subtotal.toFixed(2);
+        if (elEnv) elEnv.textContent = 'S/ ' + envio.toFixed(2);
+        if (elTot) elTot.textContent = 'S/ ' + total.toFixed(2);
       }
+
+      if (selectPago) {
+        selectPago.addEventListener('change', function () {
+          const valor = this.value;
+          if (valor === 'yape' || valor === 'transferencia') {
+            contenedorOperacion?.classList.remove('d-none');
+            if (inputOperacion) inputOperacion.required = true;
+            if (labelOperacion) {
+              labelOperacion.textContent = valor === 'yape'
+                ? 'Número de Yape / Plin o Código de Transferencia:'
+                : 'Número de operación de transferencia:';
+            }
+          } else {
+            contenedorOperacion?.classList.add('d-none');
+            if (inputOperacion) {
+              inputOperacion.required = false;
+              inputOperacion.value = '';
+            }
+          }
+        });
+
+        try {
+          const pagoGuardado = localStorage.getItem('kori_pago');
+          if (pagoGuardado && selectPago.querySelector('option[value="' + pagoGuardado + '"]')) {
+            selectPago.value = pagoGuardado;
+            selectPago.dispatchEvent(new Event('change'));
+          }
+        } catch {}
+      }
+
+      // Validación en fase de captura (antes que enviar-api.js) para marcar .is-invalid sin borrar kori_carrito
+      if (form) {
+        form.addEventListener('submit', function (event) {
+          event.preventDefault();
+          let esValido = true;
+
+          const validar = (idInput, idError, condicion, msg) => {
+            const el = document.getElementById(idInput);
+            const err = document.getElementById(idError);
+            if (!el) return;
+            if (!condicion(el.value)) {
+              el.classList.add('is-invalid');
+              if (err) err.textContent = msg;
+              esValido = false;
+            } else {
+              el.classList.remove('is-invalid');
+              if (err) err.textContent = '';
+            }
+          };
+
+          validar('nombre', 'error-nombre', v => v.trim() !== '', 'Por favor, ingresa tu nombre completo.');
+          validar('telefono', 'error-telefono', v => /^[0-9]{9}$/.test(v.trim()), 'El celular debe tener exactamente 9 números.');
+          validar('destino', 'error-destino', v => v !== '', 'Selecciona tu destino.');
+
+          const esProvincia = document.getElementById('destino')?.value === 'provincia';
+          validar('departamento', 'error-departamento', v => !esProvincia || v.trim() !== '', 'Ingresa un departamento.');
+          validar('provincia', 'error-provincia', v => !esProvincia || v.trim() !== '', 'Ingresa una provincia.');
+          validar('distrito', 'error-distrito', v => v.trim() !== '', 'Ingresa tu distrito.');
+          validar('direccion', 'error-direccion', v => v.trim() !== '', 'Por favor, ingresa tu dirección de entrega.');
+          validar('referencia', 'error-referencia', v => v.trim() !== '', 'Ingresa una referencia de tu dirección.');
+          validar('metodo-pago', 'error-pago', v => v !== '', 'Por favor, selecciona un método de pago.');
+
+          const requiereOp = contenedorOperacion && !contenedorOperacion.classList.contains('d-none');
+          validar('nro-operacion', 'error-operacion', v => !requiereOp || v.trim() !== '', 'Ingresa el número de operación correspondiente.');
+
+          const check = document.getElementById('consentimiento');
+          const msgResp = document.getElementById('mensaje-respuesta');
+          if (check && !check.checked && msgResp) {
+            msgResp.textContent = 'Debes aceptar el uso de datos para continuar.';
+            msgResp.className = 'text-danger fw-semibold mt-3 mb-0';
+          }
+        }, true);
+      }
+
+      window.addEventListener('kori:carrito', actualizarResumen);
+      actualizarResumen();
     })();
   </script>
 
